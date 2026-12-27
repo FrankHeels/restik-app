@@ -1,34 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Справочник меню
 
-## Getting Started
+Restik — русскоязычный справочник меню ресторана в Telegram Mini App. В текущей версии «Меню» и «Управление» работают на демонстрационных данных в светлой и тёмной темах.
 
-First, run the development server:
+- «Меню» показывает девять демонстрационных блюд. Можно искать по названию и описанию, фильтровать по категории и открывать карточки с фото и полным описанием.
+- В «Управлении» можно опробовать формы категорий и блюд, порядок категорий, выбор фото с предпросмотром и подтверждение удаления. Изменения видны только в окне управления и сбрасываются при его закрытии.
+- «Партия» открывает готовый пример из трёх позиций. Можно назначить категории, пропустить отдельные блюда и применить результат в макете. Загрузка JSON и фотографий для партии в этом примере не предусмотрена.
+
+[Спецификация](docs/restik-spec.md) · [План реализации](docs/restik-plan.md)
+
+## Запуск
+
+Используйте Node.js 24 LTS и npm.
 
 ```bash
+nvm use
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+При прямом открытии [локального сайта](http://localhost:3000) видна кнопка «Открыть в Telegram». По умолчанию она ведёт к `@sobrane_bot`. Для запуска по этой ссылке у бота должна быть настроена Main Mini App в BotFather. Запуск через бота пока не проверен.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+После входа через Telegram любой пользователь получает доступ к «Меню» без регистрации и заявки. «Управление» видят только администраторы из серверного списка.
 
-## Learn More
+### Настройка окружения
 
-To learn more about Next.js, take a look at the following resources:
+Для локальной настройки скопируйте `.env.example` в `.env.local` и заполните нужные поля. На сервере задайте `TELEGRAM_BOT_TOKEN`, `SESSION_SECRET` и при необходимости `TELEGRAM_ADMIN_IDS` в окружении процесса приложения. Если нужно изменить имя бота, перед сборкой задайте публичную переменную `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` с именем без `@`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `TELEGRAM_BOT_TOKEN` — токен бота для проверки подписи Telegram `initData`.
+- `SESSION_SECRET` — отдельный случайный секрет длиной не менее 32 байт. Для генерации можно использовать `openssl rand -hex 32`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Храните реальные секреты только в серверном окружении. Не публикуйте их и не задавайте в переменных с префиксом `NEXT_PUBLIC_`.
 
-## Deploy on Vercel
+Без токена или подходящего секрета сервер не открывает сессию. При проверке входа Restik принимает `initData` возрастом до 1 часа с допуском до 60 секунд вперёд. Сессия действует 12 часов. Для production нужен HTTPS. При создании и удалении cookie по HTTPS сервер задаёт `HttpOnly`, `Secure`, `SameSite=None` и `Partitioned`. Вне production на локальном HTTP-адресе (loopback) используются `HttpOnly` и `SameSite=Lax`. Запросы к API сессии с чужой веб-страницы получают `403`. Браузерный тест запускает локальную имитацию Telegram с приложением в iframe. Запуск с реальным ботом пока не проверен.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Список администраторов
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Задайте `TELEGRAM_ADMIN_IDS` в окружении сервера. Укажите числовые Telegram ID через запятую, например `123456789, 4294967296`. Допустимы положительные целые числа до `9007199254740991` включительно, записанные десятичными цифрами без ведущих нулей. Пробелы вокруг ID и повторы допустимы.
+
+Если переменная отсутствует, пуста или содержит ошибочную запись, сервер считает список администраторов пустым. Чтобы изменить список, обновите конфигурацию окружения и повторно разверните приложение.
+
+API записи меню пока отсутствует. Для будущих операций `withAdmin` проверяет сессию и текущий список администраторов до чтения тела запроса. Без действительной сессии проверка возвращает `401`, без прав администратора — `403`.
+
+## Проверки
+
+Линтинг, генерация типов, проверка TypeScript и сборка.
+
+```bash
+npm run lint
+npx next typegen
+npx tsc --noEmit
+npm run build
+```
+
+Для модульных тестов выполните `npm test`. Браузерные тесты запускайте с Node.js 24 LTS. Установите Chromium и WebKit и убедитесь, что команда `openssl` доступна для временного локального HTTPS. Тесты генерируют локальные ключи и запускаются без реального токена бота.
+
+```bash
+npx playwright install chromium webkit
+npm run test:e2e
+```
+
+Браузерные тесты сами собирают и запускают приложение. Playwright проверяет интерфейс в Chromium с профилем Pixel 7 и в WebKit с профилем iPhone 13. Обе темы, длинные русские названия, прокрутку описания и доступность кнопок при открытой экранной клавиатуре проверяют вручную на телефоне. Доступность кнопок при открытых панелях Telegram проверяют в самом Telegram на тестовом HTTPS-адресе.

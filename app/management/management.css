@@ -1,0 +1,197 @@
+.manage-link {
+  border-radius: 99px;
+  border-color: var(--champagne);
+  color: var(--gold);
+  background: var(--black);
+}
+
+.panel-heading, .manage-list li, .edit-row, .batch-row, .batch-body h3,
+.photo-field, .editor-actions, .confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.management, .editor, .confirmation {
+  --pad: clamp(16px, 5vw, 24px);
+  font-size: 15px;
+}
+.panel.management {
+  height: min(740px, 91dvh);
+  container: management / size;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panel-heading {
+  justify-content: space-between;
+  padding: 14px calc(var(--pad) - 8px) 10px var(--pad);
+}
+.panel-heading [data-slot="dialog-title"], .confirmation [data-slot="alert-dialog-title"] {
+  font: 800 24px/1.2 var(--ui-font-sans);
+  letter-spacing: -.035em;
+}
+.demo-note, .hint, .edit-row small {
+  margin: 0;
+  color: var(--muted);
+  font: 500 14px/1.45 var(--ui-font-sans);
+}
+.demo-note { padding-inline: var(--pad); }
+.manage-sections {
+  flex: none;
+  display: flex;
+  margin: 18px var(--pad) 0;
+  border-radius: 14px;
+  padding: 4px;
+  border: none;
+  background: var(--graphite);
+}
+.manage-sections [data-slot="segmented-control-item"] {
+  flex: 1 1 0;
+  height: 44px;
+  padding: 0 6px;
+  font: 700 14px/1.3 var(--ui-font-sans);
+  color: var(--white);
+}
+.manage-sections [data-checked] {
+  color: var(--black);
+  background: var(--gold);
+}
+.manage-sections :focus-visible { outline-color: var(--champagne); outline-offset: -5px; }
+.manage-sections [data-checked]:focus-visible { outline-color: var(--black); }
+
+.manage-body, .batch-body {
+  padding: 18px var(--pad) var(--pad);
+  scroll-padding: 8px;
+}
+.new-item, .batch-actions .action { width: 100%; }
+.manage-list { margin-top: 12px; }
+.manage-list li {
+  gap: 4px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--champagne);
+}
+.manage-list li:last-child { border-bottom: none; }
+.edit-row {
+  flex: 1;
+  height: auto;
+  min-height: 48px;
+  min-width: 0;
+  border: none;
+  padding: 8px 4px;
+  color: var(--ink);
+  background: transparent;
+  white-space: normal;
+  text-align: left;
+  box-shadow: none;
+  font: 700 16px/1.35 var(--ui-font-sans);
+}
+.edit-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.edit-row small { display: block; margin-top: 4px; }
+.edit-row svg { color: var(--muted); flex: none; }
+.edit-row img, .batch-row img {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.form-fields, .batch-body { padding: 10px var(--pad) var(--pad); }
+.form-fields { display: grid; gap: 18px; scroll-padding-block: 15px; }
+.panel [data-slot="field"] { min-width: 0; gap: 7px; }
+.panel [data-slot="field-label"] { font: 700 14px/1.4 var(--ui-font-sans); }
+.panel :is([data-slot="input"], [data-slot="select-trigger"], textarea) {
+  height: auto;
+  min-height: 46px;
+  padding: 11px 12px;
+  font: 500 16px/1.45 var(--ui-font-sans);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.panel textarea { white-space: pre-wrap; resize: vertical; }
+.category-options { max-width: min(90vw, var(--anchor-width)); }
+.category-options [data-slot="select-item"] {
+  height: auto;
+  min-height: 44px;
+  font-size: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.photo-field { flex-wrap: wrap; }
+.photo-field img { width: 76px; height: 66px; object-fit: cover; border-radius: 12px; }
+.photo-field [data-slot="file-input"] { width: auto; }
+.editor-actions, .batch-actions {
+  border-top: 1px solid var(--champagne);
+  padding: 14px var(--pad) 18px;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.editor-actions .danger { color: var(--danger); margin-right: auto; }
+.secondary { background: var(--surface); color: var(--ink); }
+.destructive { border-color: var(--danger); background: var(--danger); color: var(--cream); }
+.confirmation { --panel-width: 400px; padding: var(--pad); gap: 20px; overflow-y: auto; }
+.confirmation [data-slot="alert-dialog-description"] { font-size: 16px; }
+.confirm-actions { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.batch-body {
+  /* Скрытые части подписей Select прокручиваются вместе со списком. */
+  position: relative;
+  margin-top: 10px;
+}
+.batch-body h3 { font-weight: 800; font-size: 19px; margin-bottom: 6px; }
+.manage-list .batch-item { display: grid; gap: 12px; padding-block: 18px; }
+.batch-row > div { flex: 1; }
+.batch-row .text-btn {
+  height: auto;
+  min-height: 44px;
+  padding-inline: 5px;
+  border: none;
+  color: var(--accent-text);
+  font: 750 14px/1.3 var(--ui-font-sans);
+  background: transparent;
+}
+.batch-actions .hint { margin-bottom: 10px; text-align: center; }
+.panel :is(.action, .icon-btn)[data-disabled] {
+  color: var(--muted);
+  background: var(--tint);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.panel .action[data-disabled] { border: 1px solid var(--edge); }
+
+@container management (height <= 25rem) {
+  .management > .scroll-body { flex: none; overflow: visible; }
+}
+
+@media (max-width: 480px) {
+  .manage-link { font-size: 14px; gap: 6px; padding: 9px 13px; }
+  .panel-heading [data-slot="dialog-title"] { font-size: 21px; }
+  .manage-sections [data-slot="segmented-control-item"] { padding-inline: 4px; }
+  .manage-list .edit-row { font-size: 15px; gap: 10px; }
+  .batch-row { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+  .batch-row .text-btn { grid-column: 2; justify-self: start; padding: 0; }
+  .editor-actions .action { font-size: 14px; padding-inline: 12px; }
+}
+
+@media (max-width: 360px) {
+  .manage-sections [data-slot="segmented-control-item"] { font-size: 13px; }
+  .editor-actions { gap: 4px; padding-inline: 10px; }
+  .editor-actions .action { padding-inline: 9px; }
+  .manage-link svg { display: none; }
+}
+
+@media (max-height: 525px) {
+  .panel-heading { padding-block: 2px; }
+  .manage-sections { margin-top: 6px; }
+  .editor-actions, .batch-actions { padding-block: 6px; }
+}
+
+@media (hover: hover) {
+  .manage-sections [data-slot="segmented-control-item"]:hover {
+    background: var(--champagne);
+    color: var(--black);
+  }
+  .manage-sections [data-slot="segmented-control-item"]:hover:focus-visible { outline-color: var(--black); }
+  .editor-actions .danger:hover { color: var(--danger); }
+  .destructive:hover { background: color-mix(in srgb, var(--danger) 85%, var(--black)); }
+  .edit-row:hover, .batch-row .text-btn:hover { background: var(--tint); }
+}
